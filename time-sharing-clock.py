@@ -1,38 +1,35 @@
-# Lê o intervalo de tempo (quantum/clock) em milissegundos que cada job pode usar por vez
+# Lê o intervalo de tempo (quantum/clock) em milissegundos que cada job pode usar por ciclo
 clock = int(input("Clock do processador (ms): "))
-# Lê o tempo total necessário para concluir o primeiro job
-job1 = int(input("Duração do Job 1 (ms): "))
-# Lê o tempo total necessário para concluir o segundo job
-job2 = int(input("Duração do Job 2 (ms): "))
+# Lê a quantidade total de jobs que serão escalonados
+qtd_jobs = int(input("Quantidade de jobs: "))
+# Lista para armazenar a duração restante de cada job
+jobs = []
 
-# Inicia o contador de ciclos de execução a partir do 1
+# Lê a duração inicial de cada job e adiciona na lista
+for i in range(qtd_jobs):
+    duracao = int(input(f"Duração do Job {i + 1} (ms): "))
+    jobs.append(duracao)
+
+# Inicia o contador de ciclos de execução a partir de 1
 ciclo = 1
 
-# Continua o loop enquanto pelo menos um dos jobs ainda tiver tempo restante
-while job1 > 0 or job2 > 0:
-    # Exibe o número do ciclo atual na tela
+# Continua executando enquanto a soma dos tempos restantes de todos os jobs for maior que 0
+while sum(jobs) > 0:
     print(f"\n--- Ciclo {ciclo} ---")
-    
-    # Verifica se o Job 1 ainda precisa de processamento
-    if job1 > 0:
-        # Executa no máximo o valor do clock ou o que sobrou do Job 1 (evita tempo negativo ao comparar com min)
-        tempo = min(clock, job1)
-        # Subtrai o tempo executado da duração restante do Job 1
-        job1 -= tempo
-        # Mostra quanto o Job 1 rodou neste passo e quanto falta
-        print(f"Job 1 executou por {tempo}ms | Restante: {job1}ms")
-        
-    # Verifica se o Job 2 ainda precisa de processamento
-    if job2 > 0:
-        # Executa no máximo o valor do clock ou o que sobrou do Job 2
-        tempo = min(clock, job2)
-        # Subtrai o tempo executado da duração restante do Job 2
-        job2 -= tempo
-        # Mostra quanto o Job 2 rodou neste passo e quanto falta
-        print(f"Job 2 executou por {tempo}ms | Restante: {job2}ms")
-        
-    # Avança para o próximo ciclo após a rodada dos jobs
+
+    # Percorre todos os jobs da lista na ordem de chegada (Time-Sharing / Round-Robin)
+    for i in range(len(jobs)):
+        # Executa apenas os jobs que ainda têm tempo restante maior que 0
+        if jobs[i] > 0:
+            # Usa no máximo o valor do clock ou o tempo que falta para terminar o job
+            tempo = min(clock, jobs[i])
+            # Desconta o tempo executado da duração restante do job
+            jobs[i] -= tempo
+            # Exibe quanto o job rodou neste ciclo e quanto ainda resta
+            print(f"Job {i + 1} executou por {tempo}ms | Restante: {jobs[i]}ms")
+
+    # Avança para o próximo ciclo após a rodada de todos os jobs
     ciclo += 1
 
-# Exibe a mensagem final quando ambos os jobs chegam a 0ms
+# Exibe a mensagem final quando todos os jobs chegam a 0ms
 print("\nTodos os jobs foram concluídos!")
